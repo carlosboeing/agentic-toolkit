@@ -2,7 +2,7 @@
 
 All notable changes to this project are recorded here, newest first.
 
-## 2026-11-28: browser-profile sessions clean up after themselves
+## 2026-11-29: browser-profile sessions clean up after themselves
 
 - `browser-profile.sh close` now closes the tabs of a session that started from a blank tab. A session the user handed tabs to keeps every tab, because the helper cannot tell the user's tabs from the agent's. `--keep-tabs` leaves the tabs open, and `--close-tabs` still closes all of them. Before, `close` kept the tabs unless the agent passed `--close-tabs`, and agents rarely did.
 - Add `browser-profile.sh run <session> <command>` and run every Playwright CLI call from one fixed folder. The CLI finds a session by working directory, so a command sent from another directory reported that the browser was not open. `open` now prints a `run:` line that goes through the helper.
@@ -10,6 +10,14 @@ All notable changes to this project are recorded here, newest first.
 - [The skill](../skills/browser-profile/SKILL.md) makes the finish step required, and adds rules for the session: send commands through `run`, open a tab in two steps, never click a file input, and set files in page JavaScript.
 - [The browser automation guide](../guides/guide-browser-automation-mcp-vs-cli.md#idle-mcp-servers-are-not-a-leak) explains idle Playwright MCP server processes and gives a read-only command to list them.
 - Not covered: tabs of a session that timed out or crashed, and the connect page of a connection nobody approved, still need closing by hand.
+
+## 2026-11-29: interactive brainstorming
+
+- Rework [`start-brainstorm`](../skills/start-brainstorm/README.md). It used to send every independent question in one reply and move to an answer without exploring. It now asks one question per turn, labelled `Question N of M`, recaps after every five answers (a quick session asks at most three), and widens first when you want ideas or the goal is unclear.
+- Other agents start only after a yes. The record is written during the session, with where it started, the working goal, and the open and parked items, so another session can resume from it.
+- Add `--non-interactive [--agents N]` for calling agents: no questions, stated assumptions, and a draft record with fixed headings and a four-line result block.
+- Move detail for [exploring](../skills/start-brainstorm/references/exploring.md), [one-file pages](../skills/start-brainstorm/references/one-file-page.md) and [the non-interactive mode](../skills/start-brainstorm/references/non-interactive.md) into reference files. The rules for every turn stay at the start of `SKILL.md`, and `tests/test-skill-size.sh` keeps that file under 12,000 bytes with its record section starting within the first 8,000.
+- Credit each source of an adopted rule in the skill's README, and update the third-party notice. No upstream text is copied.
 
 ## 2026-11-26: phone cannot find the host over Tailscale
 

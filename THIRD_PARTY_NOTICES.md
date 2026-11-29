@@ -46,7 +46,7 @@ The generated `copydesk:start` block in `instructions/CLAUDE.md` and `scripts/gi
 
 ## Matt Pocock phase-skill techniques
 
-`skills/start-brainstorm/` and `skills/start-design/` adapt discussion and authoring techniques from [mattpocock/skills at d81f3a1](https://github.com/mattpocock/skills/tree/d81f3a183412e71a5b1e84ca21bc1a35eea03a60), reviewed 2026-10-03. Their READMEs link the individual sources. Changes include bounded brainstorm questions, project-controlled artifact storage, serial execution support, conditional interface comparison, and separate brainstorm and design review stops. The upstream skills are not bundled or invoked.
+`skills/start-brainstorm/` and `skills/start-design/` adapt discussion and authoring techniques from [mattpocock/skills at d81f3a1](https://github.com/mattpocock/skills/tree/d81f3a183412e71a5b1e84ca21bc1a35eea03a60), reviewed 2026-10-03. Their READMEs link the individual sources. Changes include one counted brainstorm question per turn in place of the upstream rounds, project-controlled artifact storage, serial execution support, conditional interface comparison, and separate brainstorm and design review stops. The upstream skills are not bundled or invoked.
 
 The upstream MIT license, copyright 2026 Matt Pocock, is retained in [start-brainstorm/LICENSE](skills/start-brainstorm/LICENSE) and [start-design/LICENSE](skills/start-design/LICENSE), so each installed directory carries its notice. [Upstream license](https://github.com/mattpocock/skills/blob/d81f3a183412e71a5b1e84ca21bc1a35eea03a60/LICENSE).
 
