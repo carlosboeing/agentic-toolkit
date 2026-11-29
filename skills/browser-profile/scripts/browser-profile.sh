@@ -10,8 +10,7 @@
 # outside the project, because they can hold private content from the user's sessions. The
 # folder is deleted when the session is closed.
 #
-# No tab group is created, and close removes the tabs of a session that
-# started from a blank tab.
+# Close removes the tabs of a session that started from a blank tab.
 #
 # Usage:
 #   browser-profile.sh list
@@ -403,9 +402,6 @@ cmd_open() {
     unset "$name"
   done < <(compgen -e | grep '^PLAYWRIGHT_MCP_' || true)
   export PLAYWRIGHT_MCP_PROFILE_DIR_NAME="$profile_dir"
-  # Chrome saves every tab group to the bookmarks bar and keeps it after its
-  # tabs are closed, and a session cannot delete one. So none is created.
-  export PLAYWRIGHT_MCP_NO_TAB_GROUP=1
 
   # Keep page output out of the project. A folder still here belongs to a
   # session that was never closed.

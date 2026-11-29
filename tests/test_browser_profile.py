@@ -210,7 +210,7 @@ class BrowserProfileTest(unittest.TestCase):
         names = sorted(line.split("=", 1)[0] for line in self.attach_env().splitlines())
         self.assertEqual(
             names,
-            ["PLAYWRIGHT_MCP_NO_TAB_GROUP", "PLAYWRIGHT_MCP_OUTPUT_DIR", "PLAYWRIGHT_MCP_PROFILE_DIR_NAME"],
+            ["PLAYWRIGHT_MCP_OUTPUT_DIR", "PLAYWRIGHT_MCP_PROFILE_DIR_NAME"],
         )
         self.assertIn("PLAYWRIGHT_MCP_PROFILE_DIR_NAME=Profile 3", self.attach_env())
 
@@ -239,10 +239,6 @@ class BrowserProfileTest(unittest.TestCase):
         self.assertFalse((self.output_root() / "s3").exists())
 
     # --- open: nothing is left in the user's Chrome ---------------------
-
-    def test_open_creates_no_tab_group_for_chrome_to_save(self):
-        self.run_script("open", "work")
-        self.assertIn("PLAYWRIGHT_MCP_NO_TAB_GROUP=1", self.attach_env())
 
     def test_open_says_close_removes_the_tabs_of_a_session_that_started_blank(self):
         result = self.run_script("open", "work", "s1", STUB_TABS="blank")
