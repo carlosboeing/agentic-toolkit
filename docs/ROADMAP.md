@@ -36,6 +36,7 @@ None at the moment.
 
 ## Recently shipped
 
+- **Browser sessions in your Chrome profile clean up after themselves (2026-11-29).** `browser-profile.sh close` removes the tabs of a session that started from a blank tab, and agents send commands through `run` so a session is found from any directory. The next `open` names a session that ended without `close`. See [the browser-profile README](../skills/browser-profile/README.md#how-it-works) and [PR 58](https://github.com/carlosboeing/agentic-toolkit/pull/58).
 - **Interactive brainstorming (2026-11-29).** [`start-brainstorm`](../skills/start-brainstorm/README.md) asks one counted question per turn, explores before it narrows, starts other agents only on a yes, keeps a record a later session can resume from, and has a non-interactive mode for calling agents. It will be adjusted as normal use shows problems.
 - **Phone cannot find the host over Tailscale (2026-11-26).** The [Tailscale guide's troubleshooting table](../guides/guide-tailscale-setup.md#troubleshooting) covers a phone whose Tailscale is off, which looks like a sleeping host, and how Android's Always-on VPN keeps it on.
 - **CodeGraph routing in the shared brief (2026-11-18).** The [shared brief](../instructions/CLAUDE.md#codegraph) directs agents in `.codegraph/`-indexed repositories to prefer `codegraph_explore` (including deferred MCP loading) or `codegraph explore` before grep/read loops, and skips CodeGraph when no index exists.
