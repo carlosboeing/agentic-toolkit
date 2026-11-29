@@ -2,6 +2,14 @@
 
 All notable changes to this project are recorded here, newest first.
 
+## 2026-11-29: interactive brainstorming
+
+- Rework [`start-brainstorm`](../skills/start-brainstorm/README.md). It used to send every independent question in one reply and move to an answer without exploring. It now asks one question per turn, labelled `Question N of M`, recaps after every five answers (a quick session asks at most three), and widens first when you want ideas or the goal is unclear.
+- Other agents start only after a yes. The record is written during the session, with where it started, the working goal, and the open and parked items, so another session can resume from it.
+- Add `--non-interactive [--agents N]` for calling agents: no questions, stated assumptions, and a draft record with fixed headings and a four-line result block.
+- Move detail for [exploring](../skills/start-brainstorm/references/exploring.md), [one-file pages](../skills/start-brainstorm/references/one-file-page.md) and [the non-interactive mode](../skills/start-brainstorm/references/non-interactive.md) into reference files. The rules for every turn stay at the start of `SKILL.md`, and `tests/test-skill-size.sh` keeps that file under 12,000 bytes with its record section starting within the first 8,000.
+- Credit each source of an adopted rule in the skill's README, and update the third-party notice. No upstream text is copied.
+
 ## 2026-11-26: phone cannot find the host over Tailscale
 
 - Add a row to [the Tailscale guide's troubleshooting table](../guides/guide-tailscale-setup.md#troubleshooting) for a phone that cannot look up the host's `.ts.net` name (`No address associated with hostname`). The cause is Tailscale switched off on the phone, which looks like a sleeping host. Android's Always-on VPN keeps Tailscale on.
