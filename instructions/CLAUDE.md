@@ -138,6 +138,10 @@ Scale gate and task counts to artifact blast radius rather than skill defaults.
 
 Start unfamiliar pages on Playwright MCP, and eject to the `@playwright/test` CLI once the remaining steps are known. For the user's Chrome profile or a signed-in site, use the `browser-profile` skill, not Computer Use. Rules and the required `--isolated` flag: `agentic-toolkit/guides/guide-browser-automation-mcp-vs-cli.md`.
 
+## Reverse engineering web apps (REA)
+
+When inspecting a live web app with REA, launch a dedicated Chrome profile (`--remote-debugging-port=9222 --user-data-dir=/tmp/rea-browser-profile`) rather than connecting to your main Chrome profile's `chrome://inspect/#remote-debugging` socket; this keeps personal sessions isolated and enables both passive CDP tools and `capture_browser_scenario` connect mode. Workflow and macOS setup: `agentic-toolkit/guides/guide-rea-web-workflow.md`.
+
 ## Document discovery with QMD
 
 Find document roots, including hidden folders, from project instructions/Project Map and disk, regardless of visibility or Git boundaries. Unless project instructions say otherwise, an existing working-memory folder is the primary engineering and lifecycle corpus from the first lookup, whether a nested clone or in the same repo. Other layouts use `docs/` or declared roots.

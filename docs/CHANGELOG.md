@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here, newest first.
 
+## 2026-12-21: REA web reverse-engineering workflow guide
+
+- Add [the REA web workflow guide](../guides/guide-rea-web-workflow.md) documenting dedicated Chrome remote-debugging profiles for REA, how REA stays separate from Playwright and `browser-profile`, passive CDP body redaction vs HAR/trace inspection, and macOS setup (`REA_BROWSER_EXECUTABLE`, WABT, JDK 25+ override, symlinked skill-hub updates, and Linux-only Wakaru/`mitmdump` workarounds).
+- Add a short [REA web workflow pointer](../instructions/CLAUDE.md#reverse-engineering-web-apps-rea) in the shared brief so every harness remembers to use a dedicated debug Chrome profile instead of the default Chrome profile's `chrome://inspect/#remote-debugging` socket.
+- Register the new guide in [the guides catalog](../guides/README.md).
+
 ## 2026-11-29: browser-profile sessions clean up after themselves
 
 - `browser-profile.sh close` now closes the tabs of a session that started from a blank tab. A session the user handed tabs to keeps every tab, because the helper cannot tell the user's tabs from the agent's. `--keep-tabs` leaves the tabs open, and `--close-tabs` still closes all of them. Before, `close` kept the tabs unless the agent passed `--close-tabs`, and agents rarely did.
