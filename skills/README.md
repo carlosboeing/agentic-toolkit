@@ -33,6 +33,7 @@ Each directory holds one agent skill in the `SKILL.md` format that Claude Code a
 | [`tdd`](tdd/) | `/tdd`, or on request | Test-driven development as a red-to-green loop at seams agreed with you |
 | [`receiving-code-review`](receiving-code-review/) | Automatic | Checks each review comment against the code before acting on it, and pushes back on wrong ones |
 | [`research`](research/) | `/research` | Compatibility entry for the explicit legacy command; follows `start-research` |
+| [`rea-extract`](rea-extract/) | `/rea-extract` | Runs a tiered (Tier 1/2/3), pragmatic reverse-engineering extraction using REA and `start-research`, with archetype sampling, scripted offline spec extraction, a cost-benefit Deferral Gate, parallel-session isolation, and optional domain profiles |
 | [`handoff`](handoff/) | `/handoff` | Writes a handoff document into the project's working-memory notes for the next session |
 
 Each skill's README covers its arguments, dependencies, install steps and design decisions.

@@ -140,7 +140,7 @@ Start unfamiliar pages on Playwright MCP, and eject to the `@playwright/test` CL
 
 ## Reverse engineering web apps (REA)
 
-When inspecting a live web app with REA, launch a dedicated Chrome profile (`--remote-debugging-port=9222 --user-data-dir=/tmp/rea-browser-profile`) rather than connecting to your main Chrome profile's `chrome://inspect/#remote-debugging` socket; this keeps personal sessions isolated and enables both passive CDP tools and `capture_browser_scenario` connect mode. Workflow and macOS setup: `agentic-toolkit/guides/guide-rea-web-workflow.md`.
+When inspecting a live web app with REA, launch a dedicated Chrome profile (`--remote-debugging-port=9222 --user-data-dir=/tmp/rea-browser-profile`) rather than connecting to your main Chrome profile's `chrome://inspect/#remote-debugging` socket; this keeps personal sessions isolated and enables both passive CDP tools and `capture_browser_scenario` connect mode. Use `/rea-extract` for tiered extraction methodology and deferral gates; workflow and macOS setup: `agentic-toolkit/guides/guide-rea-web-workflow.md`.
 
 ## Document discovery with QMD
 

@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here, newest first.
 
+## 2026-12-22: Tiered REA extraction skill (/rea-extract)
+
+- Add the [`rea-extract`](../skills/rea-extract/README.md) skill (`skills/rea-extract/SKILL.md`) defining a reusable, domain-agnostic Tier 1/2/3 reverse-engineering methodology built on `reverse-engineer-anything`, complementary local capture tools (Playwright CDP, HAR 1.2, WABT, offline parsers), and `start-research`. Enforces neutral, unbiased capture (strictly separated from downstream product design/adoption), lossless preservation of raw captures and screenshots in a sibling archive outside Git (`../<repo>-research-captures/<YYYY-MM-DD>-<target-slug>/{raw,screens}/`), archetype sampling, scripted offline spec extraction, a mandatory cost-benefit Deferral Gate, parallel-session isolation, and optional neutral domain profiles.
+- Update [the REA web workflow guide](../guides/guide-rea-web-workflow.md) with durable local capture archive and close-out rules (never delete raw captures; delete only `/tmp/rea-browser-profile-<target-slug>`), parallel-session port allocation (`9223`, `9224`, ...), verified REA 7.2 CLI output field paths, autoplay unlock gates, and strict library-signature verification guidance.
+- Add a short `/rea-extract` pointer to [the shared brief](../instructions/CLAUDE.md#reverse-engineering-web-apps-rea) and register the skill in [the skills catalog](../skills/README.md).
+
 ## 2026-12-22: Parallel Ubuntu CI and runner cost-benefit house standard
 
 - Migrate [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) off `macos-latest` to parallel `ubuntu-latest` jobs (`lint-and-fast`, `drift-guard`, and a 2-shard `python-tests` matrix) with `required` also on `ubuntu-latest`. Isolate the macOS-only `schedule-resume` suite (which requires `/usr/bin/lockf`) into a path-filtered `macos-latest` job that runs only when `skills/schedule-resume/**` changes or on `workflow_dispatch`.
