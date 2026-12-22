@@ -3,6 +3,11 @@
 # No test framework exists in this repository, so this script is the harness.
 set -uo pipefail
 
+export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-Test}"
+export GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-test@example.com}"
+export GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-Test}"
+export GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-test@example.com}"
+
 HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

@@ -2,7 +2,7 @@
 title: OSS repository house standard
 type: reference
 scope: [oss-governance, ci-cd, community-health, harness-parity]
-last_reviewed: 2026-09-02
+last_reviewed: 2026-12-22
 authors:
   - "Carlos Boeing"
   - "muse-spark-1.2 (opencode)"
@@ -64,6 +64,8 @@ Workflow hygiene:
 
 - Top-level `permissions: contents: read`, per-job least privilege, `concurrency` group `ci-${{ github.ref }}` `cancel-in-progress: true` on CI, `concurrency: release-${{ github.ref }}` `cancel-in-progress: false` on release.
 - `timeout-minutes` on every job.
+- **Runner selection and macOS cost-benefit:** Default every job — and always the `required` aggregator — to `ubuntu-latest`. Use `macos-latest` only when macOS-only build or test coverage (such as Xcode/Swift apps, native macOS packaging, or critical Darwin-only behavior) genuinely justifies its ~10.3x private-repo billing rate (`$0.062/min` vs `$0.006/min`), smaller shared runner pool (5-15+ minute queue spikes), and 5-job account concurrency cap across Free, Pro, and Team. When macOS is justified, isolate it to a narrow, path-filtered job rather than running platform-neutral suites on macOS.
+- **Parallelize smartly:** Group fast checks (<30s each: lint, links, schema/size checks, quick scripts) into one job to avoid per-job VM boot/checkout tax and GitHub's whole-minute billing rounding on private repos. Split heavy suites (>60s) across 2-4 parallel `ubuntu-latest` jobs and enable in-process test parallelism where tests isolate temp directories and ports.
 - One aggregator job named `required` with `if: always()` and `needs.*.result` checks (`skipped` allowed only for `changelog` on push to `main` where `crossrev` `changelog` is PR-only). This is the only `required_status_checks` entry.
 
 ## 3. Dependabot
@@ -96,6 +98,7 @@ Classic branch protection `required_status_checks` `["required"]` is equivalent.
 
 ```bash
 test -f SUPPORT.md && ! grep -q gmail CODE_OF_CONDUCT.md SECURITY.md && ! grep -E 'uses: [a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+@(v[0-9]|main|master)' .github/workflows/*.yml && grep -q required .github/workflows/*.yml
+! awk '/^  required:/,/^  [a-zA-Z0-9_-]+:/' .github/workflows/*.yml | grep -q 'macos-latest'
 gh api repos/<owner>/<repo>/rulesets --jq '.[].rules[] | select(.type=="required_status_checks")'
 ```
 

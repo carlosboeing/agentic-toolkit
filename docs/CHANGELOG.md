@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here, newest first.
 
+## 2026-12-22: Parallel Ubuntu CI and runner cost-benefit house standard
+
+- Migrate [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) off `macos-latest` to parallel `ubuntu-latest` jobs (`lint-and-fast`, `drift-guard`, and a 2-shard `python-tests` matrix) with `required` also on `ubuntu-latest`. Isolate the macOS-only `schedule-resume` suite (which requires `/usr/bin/lockf`) into a path-filtered `macos-latest` job that runs only when `skills/schedule-resume/**` changes or on `workflow_dispatch`.
+- Export default Git author/committer identity env vars in `git-hooks/drift-guard/test-housekeep.sh` so temp-repo tests are hermetic on clean Linux runners.
+- Update [the OSS house standard](../reference/reference-oss-standards.md), [`repo-standards`](../skills/repo-standards/SKILL.md), [the shared brief](../instructions/CLAUDE.md#oss-house-standard), and both project template `CLAUDE.md` files to default CI runners to `ubuntu-latest`, justify macOS VMs on cost-benefit, group fast checks (<30s), and parallelize heavy suites (>60s).
+
 ## 2026-12-21: REA web reverse-engineering workflow guide
 
 - Add [the REA web workflow guide](../guides/guide-rea-web-workflow.md) documenting dedicated Chrome remote-debugging profiles for REA, how REA stays separate from Playwright and `browser-profile`, passive CDP body redaction vs HAR/trace inspection, and macOS setup (`REA_BROWSER_EXECUTABLE`, WABT, JDK 25+ override, symlinked skill-hub updates, and Linux-only Wakaru/`mitmdump` workarounds).

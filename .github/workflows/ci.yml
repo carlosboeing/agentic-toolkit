@@ -15,23 +15,52 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Test suite and linting
-    runs-on: macos-latest
-    timeout-minutes: 15
+  lint-and-fast:
+    name: Lint and fast checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      schedule_resume_changed: ${{ steps.changes.outputs.schedule_resume }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Detect schedule-resume changes
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "schedule_resume=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            changed=$(git diff --name-only "$base...${{ github.sha }}")
+          else
+            before="${{ github.event.before }}"
+            if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+              echo "schedule_resume=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            changed=$(git diff --name-only "$before..${{ github.sha }}")
+          fi
+          if printf '%s\n' "$changed" | grep -q '^skills/schedule-resume/'; then
+            echo "schedule_resume=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "schedule_resume=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Ensure jq and shellcheck are installed
         run: |
-          which jq || brew install jq
-          which shellcheck || brew install shellcheck
+          if ! command -v jq >/dev/null 2>&1 || ! command -v shellcheck >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y jq shellcheck
+          fi
 
       - name: Run git hooks test suite
         run: bash tests/test-githooks.sh
@@ -41,15 +70,6 @@ jobs:
 
       - name: Check skill sizes
         run: bash tests/test-skill-size.sh
-
-      - name: Run drift guard test suite
-        run: bash git-hooks/drift-guard/test-housekeep.sh
-
-      - name: Run schedule-resume test suite
-        run: sh skills/schedule-resume/tests/run-tests.sh
-
-      - name: Run Python unit tests
-        run: python3 -m unittest discover -s tests -p 'test_*.py'
 
       - name: Check relative links across public Markdown
         run: python3 scripts/check-relative-links.py
@@ -71,17 +91,99 @@ jobs:
             fi
           done | xargs shellcheck -S error
 
+  drift-guard:
+    name: Drift guard tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Run drift guard test suite
+        run: bash git-hooks/drift-guard/test-housekeep.sh
+
+  schedule-resume:
+    name: schedule-resume tests (macOS)
+    needs: [lint-and-fast]
+    if: ${{ github.event_name == 'workflow_dispatch' || needs.lint-and-fast.outputs.schedule_resume_changed == 'true' }}
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Ensure jq is installed
+        run: |
+          which jq || brew install jq
+
+      - name: Run schedule-resume test suite
+        run: sh skills/schedule-resume/tests/run-tests.sh
+
+  python-tests:
+    name: Python tests (shard ${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Run Python unit test shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          python3 - <<'PY'
+          import glob, os, subprocess, sys
+          shard = int(os.environ["SHARD"])
+          files = sorted(glob.glob("tests/test_*.py"))
+          selected = files[shard - 1::2]
+          print(f"Shard {shard}/2 running {len(selected)}/{len(files)} test files: {selected}")
+          if not selected:
+              sys.exit(0)
+          modules = [f[:-3].replace("/", ".") for f in selected]
+          sys.exit(subprocess.call([sys.executable, "-m", "unittest", "-v", *modules]))
+          PY
+
   required:
     name: required
-    needs: [test]
+    needs: [lint-and-fast, drift-guard, schedule-resume, python-tests]
     if: always()
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Verify required jobs passed
         run: |
-          if [ "${{ needs.test.result }}" != "success" ]; then
-            echo "test job failed or was cancelled: ${{ needs.test.result }}"
+          failed=0
+          for result in \
+            "lint-and-fast:${{ needs.lint-and-fast.result }}" \
+            "drift-guard:${{ needs.drift-guard.result }}" \
+            "python-tests:${{ needs.python-tests.result }}"; do
+            job="${result%%:*}"
+            status="${result#*:}"
+            if [ "$status" != "success" ]; then
+              echo "$job failed or was cancelled: $status"
+              failed=1
+            fi
+          done
+          sr_status="${{ needs.schedule-resume.result }}"
+          if [ "$sr_status" != "success" ] && [ "$sr_status" != "skipped" ]; then
+            echo "schedule-resume failed or was cancelled: $sr_status"
+            failed=1
+          fi
+          if [ "$failed" -ne 0 ]; then
             exit 1
           fi
           echo "All required checks passed."
