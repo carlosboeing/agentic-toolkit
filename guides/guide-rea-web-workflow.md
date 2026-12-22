@@ -5,10 +5,11 @@ scope: [reverse-engineering, rea, browser-automation, chrome, cdp, wasm, mcp, ha
 authors:
   - "Carlos Boeing"
   - "gemini (antigravity)"
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 related:
   - guide-browser-automation-mcp-vs-cli.md
   - guide-harness-plugin-parity.md
+  - ../skills/rea-extract/SKILL.md
 ---
 
 # Web application reverse engineering with REA
@@ -53,7 +54,33 @@ Close that Chrome window and remove `/tmp/rea-browser-profile` when the investig
 
 - Passive CDP captures intentionally redact raw header collections, credential headers, storage values, and raw JSON/WebSocket bodies, keeping URLs, statuses, initiators, timing, and optional value-free JSON shapes.
 - To inspect full request/response bodies or protobuf/gRPC payloads, export **HAR 1.2** from Chrome DevTools or Playwright and inspect offline with `inspect_web_network_capture` (`format: "har"`), inspect Playwright v10 `.zip` traces offline with `inspect_playwright_trace`, or run `capture_browser_scenario` with `capture.network.response_body: true` (note: scenario network records omit initiator stacks).
-- Add Fiddler Everywhere (`.saz` offline in REA, or its separate MCP server for live traffic) only when live decrypted streams or WebSocket/gRPC payloads require it.
+- Add Fiddler Everywhere (`.saz` offline in REA, or its separate MCP server for live traffic) only when inspecting decrypted streams or WebSocket/gRPC payloads for your own local session requires it.
+
+## Durable local capture archive and close-out rules
+
+- Store all raw captures (`*.evidence.json`, HAR 1.2 or full request/response logs, exported JS/CSS/WASM/JSON bundles, DOM dumps, and capture scripts) and screenshots in a sibling folder outside Git: `../<repo>-research-captures/<YYYY-MM-DD>-<target-slug>/{raw,screens}/`, resolved relative to the main repository checkout (`git rev-parse --git-common-dir`).
+- Never store the only copy of raw captures or gitignored screenshots inside `.worktrees/` (where `git worktree remove` deletes them) or inside `/tmp/`.
+- Never delete raw captures, traffic logs, exported scripts, DOM snapshots, or screenshots at close-out. Close only the dedicated Chrome process launched for your port and delete only `/tmp/rea-browser-profile-<target-slug>`.
+- For long multi-step authenticated walkthroughs requiring continuous traffic recording, pair REA (`list_browser_targets`, `inspect_web_page`, `analyze_web_bundle`, `inspect_wasm_artifact`) with a Playwright CDP recorder attached to the same isolated loopback debug port, saving raw logs directly into `../<repo>-research-captures/<YYYY-MM-DD>-<target-slug>/raw/`.
+
+## Parallel sessions and port allocation
+
+When inspecting multiple web apps concurrently, give each session its own loopback debugging port and temporary Chrome user data directory so sessions never collide:
+
+- Leave port `9222` untouched if a personal Chrome debug socket is already running there.
+- Allocate distinct ports per target (`9223`, `9224`, `9225`, ...) with matching directories (`/tmp/rea-browser-profile-<target-slug>`).
+- When two parallel sessions write into the same repository, verify `.worktrees/` is gitignored and run each session in its own worktree (`git-worktrees`) with disjoint output paths, while writing raw captures and screenshots to `../<repo>-research-captures/<YYYY-MM-DD>-<target-slug>/{raw,screens}/` outside `.worktrees/`.
+- Shut down only the dedicated Chrome process launched for your port and delete only its `/tmp/rea-browser-profile-<target-slug>` folder at close-out.
+
+## REA 7.2 CLI field paths and common pitfalls
+
+- **`rea export-web-scripts`** expects an individual capture record (`bundle.records[0]`), not the outer evidence bundle wrapper JSON.
+- **`rea capture-browser-scenario`** stores captured HTTP response bodies at `entry.body.content` (alongside `encoding`, `media_type`, and `bytes`), and restricts Playwright selector roles to standard interactive ARIA roles (`button`, `checkbox`, `combobox`, `dialog`, `link`, `listbox`, `menuitem`, `option`, `radio`, `slider`, `spinbutton`, `switch`, `tab`, `textbox` — not `heading`).
+- **`rea capture-web-screenshot`** stores base64-encoded PNG bytes at `normalized_result.artifact.data_base64`.
+- **`rea inspect-wasm-artifact`** requires `REA_WABT_BIN_DIRECTORY` and does not accept `--detail summary`.
+- **Autoplay audio-unlock gates:** media-rich web apps often block cold-loaded routes behind a single `Continue` button until a user gesture unlocks audio. Click `Continue` as the first scenario step to avoid false navigation timeouts.
+- **Library detection false positives:** never rely on bare substring grep against minified JS bundles (for example, short names match minifier identifiers or localized copy). Verify third-party libraries using strict import, package, or runtime-API signatures.
+- **Tiered extraction methodology:** for Tier 1/2/3 scope discipline, archetype sampling, offline spec extraction, and the mandatory cost-benefit Deferral Gate, invoke [`/rea-extract`](../skills/rea-extract/SKILL.md).
 
 ## macOS host setup and prerequisites (REA 7.2+)
 
